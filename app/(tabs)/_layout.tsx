@@ -1,45 +1,52 @@
 import { Tabs } from 'expo-router';
-import React from 'react';
-import { Platform } from 'react-native';
-
-import { HapticTab } from '@/components/HapticTab';
-import { IconSymbol } from '@/components/ui/IconSymbol';
-import TabBarBackground from '@/components/ui/TabBarBackground';
-import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { Image, Pressable } from 'react-native';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ focused }) => {
+          let iconSource;
+
+          if (route.name === 'index') iconSource = require('../../assets/icons/home.png');
+          else if (route.name === 'profile') iconSource = require('../../assets/icons/profile.png');
+          else if (route.name === 'notification') iconSource = require('../../assets/icons/notification.png');
+          else if (route.name === 'order') iconSource = require('../../assets/icons/order.png');
+
+          return (
+            <Image
+              source={iconSource}
+              style={{
+                width: 24,
+                height: 24,
+                tintColor: focused ? '#8E6CEF' : 'gray',
+              }}
+              resizeMode="contain"
+            />
+          );
+        },
+        tabBarButton: (props) => (
+          <Pressable
+            android_ripple={null}
+            style={props.style}
+            onPress={props.onPress}
+          >
+            {props.children}
+          </Pressable>
+        ),
+        tabBarShowLabel: false,
         headerShown: false,
-        tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
-        tabBarStyle: Platform.select({
-          ios: {
-            // Use a transparent background on iOS to show the blur effect
-            position: 'absolute',
-          },
-          default: {},
-        }),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
+        tabBarActiveTintColor: 'tomato',
+        tabBarInactiveTintColor: 'gray',
+        tabBarStyle: {
+          elevation: 0,        
+          shadowOpacity: 0,    
+          borderTopWidth: 0,   
+          backgroundColor: '#fff',
+          paddingTop: 6,
+        }
+
+      })}
+    />
   );
 }
